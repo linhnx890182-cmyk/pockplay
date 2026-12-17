@@ -1,0 +1,19 @@
+name: build
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: arduino/setup-arduino-cli@v2
+      - run: |
+          URL=https://espressif.github.io/arduino-esp32/package_esp32_index.json
+          arduino-cli core update-index --additional-urls $URL
+          arduino-cli core install esp32:esp32@3.3.0 --additional-urls $URL
+          arduino-cli lib install "Adafruit SSD1306" "Adafruit GFX Library"
+          mkdir V2_1 && cp V2_1.ino tvbgone_codes.h V2_1/
+          arduino-cli compile --fqbn esp32:esp32:esp32c3 --output-dir out V2_1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: firmware
+          path: out/V2_1.ino.merged.bin
